@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Maritime Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h2 class="logo">⚓ Maritime</h2>
+    <p id="welcome"></p>
+
+    <ul id="menu"></ul>
+
+    <button class="logout" onclick="logout()">Logout</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+    <h1 id="roleTitle">Dashboard</h1>
+    <div id="contentBox">
+      <p>Select an option from the menu</p>
+    </div>
+  </main>
+
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard | Smart Maritime Operations</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f2a44, #020b17);
+      height: 100vh;
+      color: #ffffff;
+    }
+
+    .dashboard {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      background: #071523;
+      border-right: 2px solid #00c4cc;
+      padding: 25px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: #00c4cc;
+      margin-bottom: 35px;
+    }
+
+    .menu {
+      list-style: none;
+      flex-grow: 1;
+    }
+
+    .menu li {
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0b2238;
+      transition: all 0.3s ease;
+    }
+
+    .menu li:hover,
+    .menu li.active {
+      background: #123a5c;
+      box-shadow: inset 4px 0 0 #00c4cc;
+    }
+
+    .logout {
+      padding: 14px;
+      border-radius: 8px;
+      border: none;
+      background: #00c4cc;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Content */
+    .content {
+      flex: 1;
+      padding: 40px;
+    }
+
+    .header {
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      color: #00c4cc;
+    }
+
+    .card {
+      background: #0b2238;
+      border-radius: 14px;
+      padding: 30px;
+      border: 1px solid #00c4cc;
+      min-height: 320px;
+    }
+
+    .card h2 {
+      color: #00c4cc;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+  font-size: 28px;
+  color: #00e5ff;
+}
+
+.section-subtitle {
+  color: #b0e0e6;
+  margin-bottom: 20px;
+}
+
+/* Stats */
+.stats {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  flex: 1;
+  background: #0e2a40;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0,255,255,0.15);
+}
+
+.stat-card h3 {
+  color: #b0e0e6;
+  font-size: 16px;
+}
+
+.stat-card p {
+  font-size: 28px;
+  color: #00e5ff;
+  margin-top: 10px;
+}
+
+.pending { border-left: 5px solid orange; }
+.active { border-left: 5px solid #00ff99; }
+.blocked { border-left: 5px solid #ff6b6b; }
+
+/* Table */
+.table-container {
+  background: #0e2a40;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  color: #00e5ff;
+  padding-bottom: 12px;
+}
+
+td {
+  padding: 10px 0;
+  color: #fff;
+}
+
+.pending-text { color: orange; }
+.active-text { color: #00ff99; }
+.blocked-text { color: #ff6b6b; }
+
+/* Buttons */
+button {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.approve { background: #00e5ff; }
+.block { background: orange; }
+.activate { background: #00ff99; }
+.delete { background: #ff6b6b; }
+
+.user-controls {
+  display: flex;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.user-controls input,
+.user-controls select {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 2px solid #00bcd4;
+  background: rgba(10, 25, 41, 0.8);
+  color: #fff;
+  font-size: 14px;
+}
+
+.user-controls input::placeholder {
+  color: #7fbcd2;
+}
+
+.user-controls select option {
+  background: #0a1929;
+}
+
+.user-summary {
+  display: flex;
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.summary-card {
+  background: rgba(10, 25, 41, 0.8);
+  border: 2px solid #00bcd4;
+  padding: 15px 25px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.3s ease;
+  min-width: 140px;
+}
+
+.summary-card span {
+  display: block;
+  font-size: 14px;
+  color: #b0e0e6;
+}
+
+.summary-card b {
+  font-size: 22px;
+  color: #00e5ff;
+}
+
+.summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 188, 212, 0.4);
+}
+
+.summary-card.pending { border-color: #ffc107; }
+.summary-card.active { border-color: #4caf50; }
+.summary-card.blocked { border-color: #f44336; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.form-grid input,
+.form-grid select {
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid #00bcd4;
+  background: rgba(10, 25, 41, 0.9);
+  color: #fff;
+}
+
+.status-badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.status-active {
+  background: rgba(0,255,153,0.15);
+  color: #00ff99;
+}
+
+.status-maintenance {
+  background: rgba(255,193,7,0.15);
+  color: #ffc107;
+}
+
+.status-inactive {
+  background: rgba(255,107,107,0.15);
+  color: #ff6b6b;
+}
+
+
+  </style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">⚓ Admin Dashboard</div>
+
+    <ul class="menu">
+  <li class="active" onclick="showSection('users', this)">
+    <i class="fa-solid fa-users"></i> Manage Users
+  </li>
+
+  <li onclick="showSection('ships', this)">
+    <i class="fa-solid fa-ship"></i> Add / Update Ships
+  </li>
+
+  <li onclick="showSection('ports', this)">
+    <i class="fa-solid fa-anchor"></i> Manage Ports
+  </li>
+
+  <li onclick="showSection('cargo', this)">
+    <i class="fa-solid fa-boxes-stacked"></i> View Cargo Records
+  </li>
+
+  <li onclick="showSection('reports', this)">
+    <i class="fa-solid fa-chart-line"></i> Generate Reports
+  </li>
+</ul>
+
+
+    <button class="logout">Logout</button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="content">
+    <section id="manageUsers">
+
+  <h2 class="section-title">👥 Manage Users</h2>
+  <p class="section-subtitle">Approve, manage, and control system users</p>
+
+  <div class="user-controls">
+  <input
+    type="text"
+    id="searchUser"
+    placeholder="Search by name, email or ID..."
+    onkeyup="filterUsers()"
+  >
+
+  <select id="filterRole" onchange="filterUsers()">
+    <option value="">All Roles</option>
+    <option value="Admin">Admin</option>
+    <option value="Ship Owner">Ship Owner</option>
+    <option value="Broker">Broker</option>
+    <option value="Client">Client</option>
+  </select>
+
+  <select id="filterStatus" onchange="filterUsers()">
+    <option value="">All Status</option>
+    <option value="Pending">Pending</option>
+    <option value="Active">Active</option>
+    <option value="Blocked">Blocked</option>
+  </select>
+</div>
+
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <h3>Total Users</h3>
+      <p id="totalUsers">24</p>
+    </div>
+    <div class="stat-card pending">
+      <h3>Pending</h3>
+      <p id="pendingUsers">4</p>
+    </div>
+    <div class="stat-card active">
+      <h3>Active</h3>
+      <p id="activeUsers">18</p>
+    </div>
+    <div class="stat-card blocked">
+      <h3>Blocked</h3>
+      <p id="blockedUsers">2</p>
+    </div>
+  </div>
+
+  <!-- User Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>User ID</th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="userTable">
+        <tr>
+          <td>U001</td>
+          <td>Rahul Patil</td>
+          <td>Ship Owner</td>
+          <td>rahul@mail.com</td>
+          <td class="pending-text">Pending</td>
+          <td>
+            <button class="approve" onclick="approveUser(this)">Approve</button>
+            <button class="delete" onclick="deleteUser(this)">Delete</button>
+          </td>
+        </tr>
+
+        <tr>
+          <td>U002</td>
+          <td>Anita Sharma</td>
+          <td>Broker</td>
+          <td>anita@mail.com</td>
+          <td class="active-text">Active</td>
+          <td>
+            <button class="block" onclick="blockUser(this)">Block</button>
+          </td>
+        </tr>
+
+        <tr>
+          <td>U003</td>
+          <td>Vikram Desai</td>
+          <td>Client</td>
+          <td>vikram@mail.com</td>
+          <td class="blocked-text">Blocked</td>
+          <td>
+            <button class="activate" onclick="activateUser(this)">Activate</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="user-summary">
+  <div class="summary-card" onclick="filterByStatus('')">
+    <span>Total Users</span>
+    <b>24</b>
+  </div>
+
+  <div class="summary-card pending" onclick="filterByStatus('Pending')">
+    <span>Pending</span>
+    <b>4</b>
+  </div>
+
+  <div class="summary-card active" onclick="filterByStatus('Active')">
+    <span>Active</span>
+    <b>18</b>
+  </div>
+
+  <div class="summary-card blocked" onclick="filterByStatus('Blocked')">
+    <span>Blocked</span>
+    <b>2</b>
+  </div>
+</div>
+</section>
+
+<!-- ================== MANAGE SHIPS SECTION ================== -->
+<section id="manageShips" style="display:none;">
+
+  <h2 class="section-title">🚢 Add / Update Ships</h2>
+  <p class="section-subtitle">Manage vessel details, capacity & operational status</p>
+
+  <!-- Controls -->
+  <div class="user-controls">
+    <input
+      type="text"
+      id="searchShip"
+      placeholder="Search by Ship Name / ID / IMO"
+      onkeyup="filterShips()"
+    >
+
+    <select id="filterShipType" onchange="filterShips()">
+      <option value="">All Types</option>
+      <option value="Container">Container</option>
+      <option value="Cargo">Cargo</option>
+      <option value="Tanker">Tanker</option>
+      <option value="Passenger">Passenger</option>
+    </select>
+
+    <select id="filterShipStatus" onchange="filterShips()">
+      <option value="">All Status</option>
+      <option value="Active">Active</option>
+      <option value="Maintenance">Maintenance</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+
+    <button class="approve" onclick="openShipForm()">➕ Add New Ship</button>
+  </div>
+
+  <!-- Ship Form -->
+  <div class="card" id="shipForm" style="display:none; margin-bottom:30px;">
+    <h2>Ship Details</h2>
+
+    <div class="form-grid">
+      <input type="text" id="shipId" placeholder="Ship ID" readonly>
+      <input type="text" id="shipName" placeholder="Ship Name">
+      <input type="text" id="imoNumber" placeholder="IMO Number">
+      <input type="text" id="ownerCompany" placeholder="Owner Company">
+
+      <select id="shipType">
+        <option value="">Select Ship Type</option>
+        <option>Container</option>
+        <option>Cargo</option>
+        <option>Tanker</option>
+        <option>Passenger</option>
+      </select>
+
+      <input type="number" id="capacity" placeholder="Capacity (TEU / Tons)">
+      <input type="number" id="length" placeholder="Length (m)">
+      <input type="number" id="width" placeholder="Width (m)">
+
+      <select id="shipStatus">
+        <option>Active</option>
+        <option>Maintenance</option>
+        <option>Inactive</option>
+      </select>
+    </div>
+
+    <div style="margin-top:20px;">
+      <button class="approve" onclick="saveShip()">💾 Save</button>
+      <button class="block" onclick="closeShipForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Ship Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Ship ID</th>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Capacity</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="shipTable">
+        <tr>
+          <td>S001</td>
+          <td>Ocean Queen</td>
+          <td>Container</td>
+          <td>12000</td>
+          <td><span class="status-badge status-active">Active</span>
+          </td>
+          <td>
+            <button class="approve" onclick="editShip(this)">Edit</button>
+            <button class="delete" onclick="deleteShip(this)">Delete</button>
+          </td>
+        </tr>
+
+        <tr>
+          <td>S002</td>
+          <td>Sea Giant</td>
+          <td>Cargo</td>
+          <td>8000</td>
+          <td>
+        <span class="status-badge status-maintenance">Maintenance</span>
+        </td>
+          <td>
+            <button class="approve" onclick="editShip(this)">Edit</button>
+            <button class="delete" onclick="deleteShip(this)">Delete</button>
+          </td>
+
+          
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- ================== MANAGE PORTS SECTION ================== -->
+<section id="managePorts" style="display:none;">
+
+  <h2 class="section-title">⚓ Manage Ports</h2>
+  <p class="section-subtitle">Add, update and control port operations</p>
+
+  <!-- Controls -->
+  <div class="user-controls">
+    <input
+      type="text"
+      id="searchPort"
+      placeholder="Search by Port Name / ID"
+      onkeyup="filterPorts()"
+    >
+
+    <select id="filterPortStatus" onchange="filterPorts()">
+      <option value="">All Status</option>
+      <option value="Active">Active</option>
+      <option value="Closed">Closed</option>
+    </select>
+
+    <button class="approve" onclick="openPortForm()">➕ Add New Port</button>
+  </div>
+
+  <!-- Port Form -->
+  <div class="card" id="portForm" style="display:none; margin-bottom:30px;">
+    <h2>Port Details</h2>
+
+    <div class="form-grid">
+      <input type="text" id="portId" placeholder="Port ID" readonly>
+      <input type="text" id="portName" placeholder="Port Name">
+      <input type="text" id="portCountry" placeholder="Country">
+
+      <select id="portStatus">
+        <option value="Active">Active</option>
+        <option value="Closed">Closed</option>
+      </select>
+    </div>
+
+    <div style="margin-top:20px;">
+      <button class="approve" onclick="savePort()">💾 Save</button>
+      <button class="block" onclick="closePortForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Ports Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Port ID</th>
+          <th>Name</th>
+          <th>Country</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="portTable"></tbody>
+    </table>
+  </div>
+
+  <p id="emptyPorts" style="display:none; text-align:center; color:#7fbcd2; margin-top:20px;">
+    ⚓ No ports available. Add a new port to begin.
+  </p>
+
+</section>
+
+<!-- ================== CARGO RECORDS SECTION ================== -->
+<section id="manageCargo" style="display:none;">
+
+  <h2 class="section-title">📦 Cargo Records</h2>
+  <p class="section-subtitle">Add, track, and manage cargo shipments</p>
+
+  <!-- Controls -->
+  <div class="user-controls">
+    <input
+      type="text"
+      id="searchCargo"
+      placeholder="Search by Cargo / ID / Ship"
+      onkeyup="filterCargo()"
+    >
+    <select id="filterCargoStatus" onchange="filterCargo()">
+      <option value="">All Status</option>
+      <option value="Pending">Pending</option>
+      <option value="In Transit">In Transit</option>
+      <option value="Delivered">Delivered</option>
+    </select>
+    <button class="approve" onclick="openCargoForm()">➕ Add New Cargo</button>
+  </div>
+
+  <!-- Cargo Form -->
+  <div class="card" id="cargoForm" style="display:none; margin-bottom:30px;">
+    <h2>Cargo Details</h2>
+
+    <div class="form-grid">
+      <input type="text" id="cargoId" placeholder="Cargo ID" readonly>
+      <input type="text" id="cargoName" placeholder="Cargo Name / Description">
+      
+      <select id="cargoShip">
+        <option value="">Select Ship</option>
+      </select>
+
+      <select id="cargoOrigin">
+        <option value="">Origin Port</option>
+      </select>
+
+      <select id="cargoDestination">
+        <option value="">Destination Port</option>
+      </select>
+
+      <input type="number" id="cargoWeight" placeholder="Weight (Tons)">
+      <select id="cargoStatusForm">
+        <option value="Pending">Pending</option>
+        <option value="In Transit">In Transit</option>
+        <option value="Delivered">Delivered</option>
+      </select>
+    </div>
+
+    <div style="margin-top:20px;">
+      <button class="approve" onclick="saveCargo()">💾 Save</button>
+      <button class="block" onclick="closeCargoForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Cargo Summary Cards -->
+<div class="user-summary" id="cargoSummary">
+  <div class="summary-card" onclick="filterCargoStatus('')">
+    <span>Total Cargo</span>
+    <b id="totalCargo">0</b>
+  </div>
+
+  <div class="summary-card pending" onclick="filterCargoStatus('Pending')">
+    <span>Pending</span>
+    <b id="pendingCargo">0</b>
+  </div>
+
+  <div class="summary-card active" onclick="filterCargoStatus('In Transit')">
+    <span>In Transit</span>
+    <b id="inTransitCargo">0</b>
+  </div>
+
+  <div class="summary-card blocked" onclick="filterCargoStatus('Delivered')">
+    <span>Delivered</span>
+    <b id="deliveredCargo">0</b>
+  </div>
+</div>
+
+
+  <!-- Cargo Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Cargo ID</th>
+          <th>Name</th>
+          <th>Ship</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th>Weight</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="cargoTable"></tbody>
+    </table>
+  </div>
+
+  <p id="emptyCargo" style="display:none; text-align:center; color:#7fbcd2; margin-top:20px;">
+    📦 No cargo records available. Add new cargo to begin.
+  </p>
+
+</section>
+
+<!-- ================== REPORTS SECTION ================== -->
+<section id="manageReports" style="display:none;">
+
+  <h2 class="section-title">📊 Reports</h2>
+  <p class="section-subtitle">Generate and export system data reports</p>
+
+  <!-- Report Summary Cards -->
+  <div class="user-summary">
+    <div class="summary-card" onclick="generateReport('users')">
+      <span>Total Users</span>
+      <b id="reportTotalUsers">0</b>
+    </div>
+    <div class="summary-card" onclick="generateReport('ships')">
+      <span>Total Ships</span>
+      <b id="reportTotalShips">0</b>
+    </div>
+    <div class="summary-card" onclick="generateReport('ports')">
+      <span>Total Ports</span>
+      <b id="reportTotalPorts">0</b>
+    </div>
+    <div class="summary-card" onclick="generateReport('cargo')">
+      <span>Total Cargo</span>
+      <b id="reportTotalCargo">0</b>
+    </div>
+  </div>
+
+  <!-- Export Buttons -->
+  <div class="user-controls" style="margin-top:20px;">
+    <button class="approve" onclick="exportTableToCSV('users')">📥 Export Users CSV</button>
+    <button class="approve" onclick="exportTableToCSV('ships')">📥 Export Ships CSV</button>
+    <button class="approve" onclick="exportTableToCSV('ports')">📥 Export Ports CSV</button>
+    <button class="approve" onclick="exportTableToCSV('cargo')">📥 Export Cargo CSV</button>
+  </div>
+
+</section>
+
+
+</main>
+
+
+<script>
+  
+function showSection(section, element) {
+
+  // Remove active class from all menu items
+  document.querySelectorAll(".menu li").forEach(li =>
+    li.classList.remove("active")
+  );
+
+  // Add active class to clicked item
+  element.classList.add("active");
+
+  // Hide all sections
+  document.getElementById("manageUsers").style.display = "none";
+  document.getElementById("manageShips").style.display = "none";
+  document.getElementById("managePorts").style.display = "none";
+  document.getElementById("manageCargo").style.display = "none";
+  document.getElementById("manageReports").style.display = "none"; 
+
+  // Show selected section
+  if (section === "users") {
+    document.getElementById("manageUsers").style.display = "block";
+  }
+
+  if (section === "ships") {
+    document.getElementById("manageShips").style.display = "block";
+  }
+
+  // Future-ready placeholders
+  if (section === "ports") {
+    document.getElementById("managePorts").style.display = "block";
+  }
+
+  if (section === "cargo") {
+    document.getElementById("manageCargo").style.display = "block";
+  }
+
+  if (section === "reports") {
+    document.getElementById("manageReports").style.display = "block";
+  }
+}
+
+
+
+  function approveUser(btn) {
+  const row = btn.closest("tr");
+  row.querySelector("td:nth-child(5)").innerText = "Active";
+  row.querySelector("td:nth-child(5)").className = "active-text";
+  btn.remove();
+}
+
+function blockUser(btn) {
+  const row = btn.closest("tr");
+  row.querySelector("td:nth-child(5)").innerText = "Blocked";
+  row.querySelector("td:nth-child(5)").className = "blocked-text";
+  btn.outerHTML = `<button class="activate" onclick="activateUser(this)">Activate</button>`;
+}
+
+function activateUser(btn) {
+  const row = btn.closest("tr");
+  row.querySelector("td:nth-child(5)").innerText = "Active";
+  row.querySelector("td:nth-child(5)").className = "active-text";
+  btn.outerHTML = `<button class="block" onclick="blockUser(this)">Block</button>`;
+}
+
+function deleteUser(btn) {
+  btn.closest("tr").remove();
+}
+
+function filterUsers() {
+  const searchValue = document.getElementById("searchUser").value.toLowerCase();
+  const roleValue = document.getElementById("filterRole").value;
+  const statusValue = document.getElementById("filterStatus").value;
+
+  const rows = document.querySelectorAll("#userTable tbody tr");
+
+  rows.forEach(row => {
+    const id = row.cells[0].innerText.toLowerCase();
+    const name = row.cells[1].innerText.toLowerCase();
+    const role = row.cells[2].innerText;
+    const email = row.cells[3].innerText.toLowerCase();
+    const status = row.cells[4].innerText;
+
+    const matchesSearch =
+      id.includes(searchValue) ||
+      name.includes(searchValue) ||
+      email.includes(searchValue);
+
+    const matchesRole = roleValue === "" || role === roleValue;
+    const matchesStatus = statusValue === "" || status === statusValue;
+
+    if (matchesSearch && matchesRole && matchesStatus) {
+      row.style.display = "";
+    } else {
+      row.style.display = "none";
+    }
+  });
+}
+
+let editingRow = null;
+
+function openShipForm() {
+  document.getElementById("shipForm").style.display = "block";
+}
+
+function closeShipForm() {
+  document.getElementById("shipForm").style.display = "none";
+  document.querySelectorAll("#shipForm input").forEach(i => i.value = "");
+  editingRow = null;
+}
+
+function saveShip() {
+  const id = document.getElementById("shipId").value || "S" + Math.floor(Math.random() * 1000);
+  const name = shipName.value;
+  const type = shipType.value;
+  const capacity = capacity.value;
+  const status = shipStatus.value;
+
+  if (editingRow) {
+    editingRow.cells[1].innerText = name;
+    editingRow.cells[2].innerText = type;
+    editingRow.cells[3].innerText = capacity;
+    editingRow.cells[4].innerText = status;
+  } else {
+    const row = shipTable.insertRow();
+    row.innerHTML = `
+      <td>${id}</td>
+      <td>${name}</td>
+      <td>${type}</td>
+      <td>${capacity}</td>
+      <td class="active-text">${status}</td>
+      <td>
+        <button class="approve" onclick="editShip(this)">Edit</button>
+        <button class="delete" onclick="deleteShip(this)">Delete</button>
+      </td>
+    `;
+  }
+  closeShipForm();
+}
+
+function editShip(btn) {
+  editingRow = btn.closest("tr");
+  shipId.value = editingRow.cells[0].innerText;
+  shipName.value = editingRow.cells[1].innerText;
+  shipType.value = editingRow.cells[2].innerText;
+  capacity.value = editingRow.cells[3].innerText;
+  shipStatus.value = editingRow.cells[4].innerText;
+  openShipForm();
+}
+
+function deleteShip(btn) {
+  btn.closest("tr").remove();
+}
+
+function filterShips() {
+  const search = searchShip.value.toLowerCase();
+  const type = filterShipType.value;
+  const status = filterShipStatus.value;
+
+  document.querySelectorAll("#shipTable tr").forEach(row => {
+    const matchesSearch =
+      row.cells[0].innerText.toLowerCase().includes(search) ||
+      row.cells[1].innerText.toLowerCase().includes(search);
+
+    const matchesType = type === "" || row.cells[2].innerText === type;
+    const matchesStatus = status === "" || row.cells[4].innerText === status;
+
+    row.style.display = matchesSearch && matchesType && matchesStatus ? "" : "none";
+  });
+}
+
+let ports = JSON.parse(localStorage.getItem("ports")) || [];
+let editingPortIndex = null;
+
+/* Status badge helper */
+function portStatusClass(status) {
+  return status === "Active" ? "status-active" : "status-inactive";
+}
+
+/* Render Ports */
+function renderPorts() {
+  portTable.innerHTML = "";
+
+  ports.forEach((p, index) => {
+    portTable.innerHTML += `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.name}</td>
+        <td>${p.country}</td>
+        <td>
+          <span class="status-badge ${portStatusClass(p.status)}">
+            ${p.status}
+          </span>
+        </td>
+        <td>
+          <button class="approve" onclick="editPort(${index})">Edit</button>
+          <button class="delete" onclick="deletePort(${index})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  emptyPorts.style.display = ports.length ? "none" : "block";
+}
+
+/* Open Form */
+function openPortForm() {
+  portForm.style.display = "block";
+  document.querySelector(".sidebar").classList.add("disabled");
+}
+
+/* Close Form */
+function closePortForm() {
+  portForm.style.display = "none";
+  document.querySelector(".sidebar").classList.remove("disabled");
+  editingPortIndex = null;
+  portId.value = portName.value = portCountry.value = "";
+}
+
+/* Save Port */
+function savePort() {
+  const port = {
+    id: portId.value || "P" + Date.now().toString().slice(-4),
+    name: portName.value,
+    country: portCountry.value,
+    status: portStatus.value
+  };
+
+  if (editingPortIndex !== null) {
+    ports[editingPortIndex] = port;
+  } else {
+    ports.push(port);
+  }
+
+  localStorage.setItem("ports", JSON.stringify(ports));
+  closePortForm();
+  renderPorts();
+}
+
+/* Edit */
+function editPort(index) {
+  const p = ports[index];
+  editingPortIndex = index;
+  portId.value = p.id;
+  portName.value = p.name;
+  portCountry.value = p.country;
+  portStatus.value = p.status;
+  openPortForm();
+}
+
+/* Delete */
+function deletePort(index) {
+  if (confirm("Are you sure you want to delete this port?")) {
+    ports.splice(index, 1);
+    localStorage.setItem("ports", JSON.stringify(ports));
+    renderPorts();
+  }
+}
+
+/* Filter */
+function filterPorts() {
+  const search = searchPort.value.toLowerCase();
+  const status = filterPortStatus.value;
+
+  document.querySelectorAll("#portTable tr").forEach(row => {
+    const matchSearch =
+      row.cells[0].innerText.toLowerCase().includes(search) ||
+      row.cells[1].innerText.toLowerCase().includes(search);
+
+    const matchStatus = status === "" || row.cells[3].innerText === status;
+
+    row.style.display = matchSearch && matchStatus ? "" : "none";
+  });
+}
+
+/* Init */
+renderPorts();
+
+let cargoRecords = JSON.parse(localStorage.getItem("cargoRecords")) || [];
+let editingCargoIndex = null;
+
+/* Populate Ship & Port dropdowns */
+function populateCargoDropdowns() {
+  const shipSelect = cargoShip;
+  const originSelect = cargoOrigin;
+  const destSelect = cargoDestination;
+
+  shipSelect.innerHTML = '<option value="">Select Ship</option>';
+  originSelect.innerHTML = '<option value="">Origin Port</option>';
+  destSelect.innerHTML = '<option value="">Destination Port</option>';
+
+  document.querySelectorAll("#shipTable tr").forEach(row => {
+    const id = row.cells[0].innerText;
+    const name = row.cells[1].innerText;
+    shipSelect.innerHTML += `<option value="${name}">${name}</option>`;
+  });
+
+  ports.forEach(p => {
+    originSelect.innerHTML += `<option value="${p.name}">${p.name}</option>`;
+    destSelect.innerHTML += `<option value="${p.name}">${p.name}</option>`;
+  });
+}
+
+/* Open / Close Form */
+function openCargoForm() {
+  populateCargoDropdowns();
+  cargoForm.style.display = "block";
+}
+
+function closeCargoForm() {
+  cargoForm.style.display = "none";
+  editingCargoIndex = null;
+  cargoId.value = cargoName.value = cargoShip.value = cargoOrigin.value =
+    cargoDestination.value = cargoWeight.value = cargoStatusForm.value = "";
+}
+
+/* Render Cargo Table */
+function renderCargo() {
+  cargoTable.innerHTML = "";
+  cargoRecords.forEach((c, index) => {
+    cargoTable.innerHTML += `
+      <tr>
+        <td>${c.id}</td>
+        <td>${c.name}</td>
+        <td>${c.ship}</td>
+        <td>${c.origin}</td>
+        <td>${c.destination}</td>
+        <td>${c.weight}</td>
+        <td>${c.status}</td>
+        <td>
+          <button class="approve" onclick="editCargo(${index})">Edit</button>
+          <button class="delete" onclick="deleteCargo(${index})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  emptyCargo.style.display = cargoRecords.length ? "none" : "block";
+  localStorage.setItem("cargoRecords", JSON.stringify(cargoRecords));
+}
+
+/* Save Cargo */
+function saveCargo() {
+  const cargo = {
+    id: cargoId.value || "C" + Date.now().toString().slice(-4),
+    name: cargoName.value,
+    ship: cargoShip.value,
+    origin: cargoOrigin.value,
+    destination: cargoDestination.value,
+    weight: cargoWeight.value,
+    status: cargoStatusForm.value
+  };
+
+  if (!cargo.name || !cargo.ship || !cargo.origin || !cargo.destination || !cargo.weight) {
+    alert("Please fill all fields!");
+    return;
+  }
+
+  if (editingCargoIndex !== null) {
+    cargoRecords[editingCargoIndex] = cargo;
+  } else {
+    cargoRecords.push(cargo);
+  }
+
+  closeCargoForm();
+  renderCargo();
+}
+
+/* Edit Cargo */
+function editCargo(index) {
+  editingCargoIndex = index;
+  const c = cargoRecords[index];
+  cargoId.value = c.id;
+  cargoName.value = c.name;
+  cargoShip.value = c.ship;
+  cargoOrigin.value = c.origin;
+  cargoDestination.value = c.destination;
+  cargoWeight.value = c.weight;
+  cargoStatusForm.value = c.status;
+  openCargoForm();
+}
+
+/* Delete Cargo */
+function deleteCargo(index) {
+  if (confirm("Are you sure you want to delete this cargo?")) {
+    cargoRecords.splice(index, 1);
+    renderCargo();
+  }
+}
+
+/* Filter Cargo */
+function filterCargo() {
+  const search = searchCargo.value.toLowerCase();
+  const status = filterCargoStatus.value;
+
+  document.querySelectorAll("#cargoTable tr").forEach(row => {
+    const matchesSearch =
+      row.cells[0].innerText.toLowerCase().includes(search) ||
+      row.cells[1].innerText.toLowerCase().includes(search) ||
+      row.cells[2].innerText.toLowerCase().includes(search);
+
+    const matchesStatus = status === "" || row.cells[6].innerText === status;
+
+    row.style.display = matchesSearch && matchesStatus ? "" : "none";
+  });
+}
+
+/* Init */
+renderCargo();
+
+function updateCargoSummary() {
+  const total = cargoRecords.length;
+  const pending = cargoRecords.filter(c => c.status === "Pending").length;
+  const inTransit = cargoRecords.filter(c => c.status === "In Transit").length;
+  const delivered = cargoRecords.filter(c => c.status === "Delivered").length;
+
+  totalCargo.innerText = total;
+  pendingCargo.innerText = pending;
+  inTransitCargo.innerText = inTransit;
+  deliveredCargo.innerText = delivered;
+}
+
+/* Call updateCargoSummary whenever cargo changes */
+function renderCargo() {
+  cargoTable.innerHTML = "";
+  cargoRecords.forEach((c, index) => {
+    let statusClass = "";
+    if (c.status === "Pending") statusClass = "cargo-pending";
+    else if (c.status === "In Transit") statusClass = "cargo-intransit";
+    else if (c.status === "Delivered") statusClass = "cargo-delivered";
+
+    cargoTable.innerHTML += `
+      <tr>
+        <td>${c.id}</td>
+        <td>${c.name}</td>
+        <td>${c.ship}</td>
+        <td>${c.origin}</td>
+        <td>${c.destination}</td>
+        <td>${c.weight}</td>
+        <td><span class="cargo-status ${statusClass}">${c.status}</span></td>
+        <td>
+          <button class="approve" onclick="editCargo(${index})">Edit</button>
+          <button class="delete" onclick="deleteCargo(${index})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  emptyCargo.style.display = cargoRecords.length ? "none" : "block";
+  localStorage.setItem("cargoRecords", JSON.stringify(cargoRecords));
+  updateCargoSummary(); // <-- update summary
+}
+
+function filterCargoStatus(status) {
+  filterCargoStatus.value = status; // set dropdown
+  filterCargo(); // reuse existing filter
+}
+
+
+// ================== REPORTS JS ==================
+
+// Update report summary cards
+function updateReportSummary() {
+  reportTotalUsers.innerText = document.querySelectorAll("#userTable tr").length;
+  reportTotalShips.innerText = document.querySelectorAll("#shipTable tr").length;
+  reportTotalPorts.innerText = ports.length;
+  reportTotalCargo.innerText = cargoRecords.length;
+}
+
+// Generate report alert (optional)
+function generateReport(type) {
+  alert(`Report for ${type.toUpperCase()} will be generated and exported below.`);
+}
+
+// Export table to CSV
+function exportTableToCSV(type) {
+  let data = [];
+  let filename = type + "_report.csv";
+
+  if (type === "users") {
+    document.querySelectorAll("#userTable tr").forEach(row => {
+      const rowData = Array.from(row.cells).map(cell => cell.innerText);
+      data.push(rowData.join(","));
+    });
+  } else if (type === "ships") {
+    document.querySelectorAll("#shipTable tr").forEach(row => {
+      const rowData = Array.from(row.cells).map(cell => cell.innerText);
+      data.push(rowData.join(","));
+    });
+  } else if (type === "ports") {
+    ports.forEach(p => {
+      data.push([p.id, p.name, p.country, p.status].join(","));
+    });
+  } else if (type === "cargo") {
+    cargoRecords.forEach(c => {
+      data.push([c.id, c.name, c.ship, c.origin, c.destination, c.weight, c.status].join(","));
+    });
+  }
+
+  if (data.length === 0) {
+    alert("No data to export!");
+    return;
+  }
+
+  const csvContent = "data:text/csv;charset=utf-8," + data.join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Call updateReportSummary whenever data changes
+updateReportSummary();
+
+// Optional: call updateReportSummary after each data update
+function refreshReports() {
+  updateReportSummary();
+}
+
+</script>
+
+</body>
+</html>

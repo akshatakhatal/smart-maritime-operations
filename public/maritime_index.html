@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Maritime Operations</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0a1929 0%, #1a3a52 100%);
+      color: #fff;
+    }
+
+    .header {
+      background: rgba(10, 25, 41, 0.95);
+      padding: 1.2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border-bottom: 2px solid #00bcd4;
+    }
+
+    .logo-text {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #00bcd4;
+      text-shadow: 0 0 10px rgba(0, 188, 212, 0.5);
+    }
+
+    .tab-menu {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 2px solid #00bcd4;
+      color: #00bcd4;
+      padding: 0.7rem 1.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      display: inline-block;
+    }
+
+    .tab-btn:hover {
+      background: #00bcd4;
+      color: #0a1929;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4);
+    }
+
+    .carousel-banner {
+      position: relative;
+      height: 600px;
+      overflow: hidden;
+      margin-bottom: 3rem;
+    }
+
+    .carousel-track {
+      display: flex;
+      animation: scroll 30s linear infinite;
+    }
+
+    .carousel-image {
+      min-width: 100%;
+      height: 600px;
+      object-fit: cover;
+      filter: brightness(0.7);
+    }
+
+    @keyframes scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-600%); }
+    }
+
+    .carousel-heading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 4rem;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(0, 188, 212, 0.8);
+      z-index: 10;
+      width: 90%;
+    }
+
+    .head {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: rgba(26, 58, 82, 0.6);
+      margin: 2rem auto;
+      max-width: 1200px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+    }
+
+    .headings {
+      margin: 1rem 0;
+      color: #00bcd4;
+    }
+
+    .headings:first-child {
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+    }
+
+    .headings:nth-child(2) {
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .head h2 {
+      margin: 1rem 0;
+      font-size: 1.3rem;
+      color: #b0e0e6;
+    }
+
+    .match {
+      max-width: 1400px;
+      margin: 4rem auto;
+      padding: 2rem;
+    }
+
+    .matchi {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+      color: #00bcd4;
+    }
+
+    .sucks {
+      margin: 3rem 0;
+    }
+
+    .image-row, .image-two {
+      display: flex;
+      justify-content: space-around;
+      gap: 3rem;
+      margin-bottom: 2rem;
+    }
+
+    .companyy, .industry, .team, .career {
+      width: 45%;
+      height: 350px;
+      object-fit: cover;
+      border-radius: 15px;
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.8s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .companyy.visible, .industry.visible, .team.visible, .career.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .instructor-container, .desp {
+      display: flex;
+      justify-content: space-between;
+      gap: 3rem;
+      margin-top: 2rem;
+    }
+
+    .left-side, .right-side, .left-two, .right-two {
+      flex: 1;
+      padding: 2rem;
+      background: rgba(26, 58, 82, 0.6);
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 188, 212, 0.3);
+    }
+
+    .instructor, .tai, .teams, .careerr {
+      color: #00bcd4;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: all 0.8s ease;
+    }
+
+    .instructor.visible, .tai.visible, .teams.visible, .careerr.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .line, .teacher, .description, .car {
+      line-height: 1.8;
+      color: #b0e0e6;
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: all 0.8s ease 0.2s;
+    }
+
+    .line.visible, .teacher.visible, .description.visible, .car.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .explore {
+      text-align: center;
+      padding: 4rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .start {
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+      color: #00bcd4;
+    }
+
+    .card {
+      display: inline-block;
+      background: linear-gradient(135deg, #1a3a52 0%, #0a1929 100%);
+      border: 2px solid #00bcd4;
+      padding: 2rem 3rem;
+      margin: 1rem;
+      border-radius: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #00bcd4;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 188, 212, 0.4);
+      background: linear-gradient(135deg, #00bcd4 0%, #008ba3 100%);
+      color: #0a1929;
+    }
+
+    .contact-us {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: rgba(26, 58, 82, 0.6);
+      margin: 3rem auto;
+      max-width: 1500px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+    }
+
+    .contact-us h1 {
+      font-size: 2.5rem;
+      color: #00bcd4;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-us h2, .contact-us h3 {
+      margin: 1rem 0;
+      color: #b0e0e6;
+    }
+
+    iframe {
+      border-radius: 15px;
+      margin-top: 2rem;
+      max-width: 100%;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        padding: 1rem;
+      }
+
+      .tab-menu {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .carousel-heading {
+        font-size: 2rem;
+      }
+
+      .image-row, .image-two {
+        flex-direction: column;
+      }
+
+      .companyy, .industry, .team, .career {
+        width: 100%;
+      }
+
+      .instructor-container, .desp {
+        flex-direction: column;
+      }
+
+      .card {
+        display: block;
+        margin: 1rem auto;
+        max-width: 400px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-text">⚓ SMART MARITIME OPERATIONS</div>
+  <div class="tab-menu">
+    <button class="tab-btn" onclick="scrollToHome()">HOME</button>
+    <button class="tab-btn" onclick="scrollToSuccess()">OUR CAPABILITIES</button>
+    <button class="tab-btn" onclick="scrollToEXPLOREPROGRAMS()">SERVICES</button>
+    <button class="tab-btn" onclick="scrollToContact()">CONTACT US</button>
+    <a href="/login" class="tab-btn">LOGIN</a>
+  </div>
+</div>
+
+<div id="home" class="carousel-banner">
+  <div class="carousel-track">
+    <img src="cargo.png" alt="Cargo Ship" class="carousel-image">
+    <img src="port.png" alt="Port Operations" class="carousel-image">
+    <img src="continer.png" alt="Container Terminal" class="carousel-image">
+    <img src="mari.png" alt="Maritime Logistics" class="carousel-image">
+    <img src="ship.png" alt="Ship Navigation" class="carousel-image">
+    <img src="ocean.png" alt="Ocean Shipping" class="carousel-image">
+  </div>
+  <h1 class="carousel-heading"><i>Navigate Smarter. Operate Better.</i></h1>
+</div>
+
+<div class="head">
+  <h3 class="headings">EFFICIENCY THROUGH INNOVATION</h3>
+  <h1 class="headings">Revolutionizing Maritime Operations with Smart Technology</h1>
+  <br>
+  <h2 class="head"><i>500+ Vessels Monitored</i></h2>
+  <h2 class="head"><i>98% On-Time Performance</i></h2>
+  <h2 class="head"><i>40% Cost Reduction</i></h2>
+  <h2 class="head"><i>24/7 Real-Time Tracking</i></h2>
+</div>
+
+<div class="match">
+  <h1 class="matchi">MARITIME EXCELLENCE REDEFINED
+    <br>
+    Discover What Makes Our Operations Smart
+  </h1>
+  <div id="success" class="sucks">
+    <div class="image-row">
+      <img src="https://images.unsplash.com/photo-1591768793355-74d04bb6608f?w=800" alt="Fleet Management" class="companyy">
+      <img src="https://images.unsplash.com/photo-1566576721346-d4a3b4eaeb55?w=800" alt="Smart Technology" class="industry">
+    </div>
+
+    <div class="instructor-container">
+      <div class="left-side">
+        <h2 class="instructor">ADVANCED FLEET MANAGEMENT</h2>
+        <h3 class="line">Real-time monitoring and optimization of vessel operations. Our cutting-edge systems provide comprehensive fleet visibility, predictive maintenance alerts, and route optimization to maximize efficiency and minimize operational costs.</h3>
+      </div>
+      <div class="right-side">
+        <h2 class="tai">AI-POWERED OPERATIONS</h2>
+        <h3 class="teacher">Intelligent systems that predict and prevent issues before they occur. Leveraging machine learning and IoT sensors, our platform provides actionable insights for fuel optimization, weather routing, and cargo management.</h3>
+      </div>
+    </div>
+  </div>
+
+  <br><br>
+
+  <div class="image-two">
+    <img src="https://images.unsplash.com/photo-1580674285054-bed31e145f59?w=800" alt="Safety Systems" class="team">
+    <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800" alt="Support Team" class="career">
+  </div>
+
+  <div class="desp">
+    <div class="left-two">
+      <h2 class="teams">INTEGRATED SAFETY SYSTEMS</h2>
+      <h3 class="description">Comprehensive safety protocols and compliance monitoring. Our platform ensures adherence to international maritime regulations, provides real-time hazard alerts, and maintains complete audit trails for regulatory compliance.</h3>
+    </div>
+    <div class="right-two">
+      <h2 class="careerr">24/7 OPERATIONAL SUPPORT</h2>
+      <h3 class="car">Round-the-clock technical support and emergency response teams. Our dedicated operations center provides immediate assistance, coordinates emergency responses, and ensures continuous system availability.</h3>
+    </div>
+  </div>
+</div>
+
+<div id="explore-programs" class="explore">
+  <h2 class="start"><b>OUR MARITIME SERVICES</b></h2>
+
+  <div class="card">VESSEL AWAITING BERTH</div>
+  <div class="card">PORT OPERATIONS MANAGEMENT</div>
+  <div class="card">CARGO OPTIMIZATION</div>
+  <div class="card">VESSEL MAINTENANCE</div>
+  <div class="card">COMPLIANCE & REPORTING</div>
+  <div class="card">BORKERAGE CALCULATION</div>
+</div>
+
+<br><br>
+
+<div id='contact-us' class="contact-us">
+  <h1>Contact Us</h1>
+  <h2>Maritime Operations Center</h2>
+  <h3>+91 8433697637</h3>
+  <h3>operations@smartmaritime.com</h3>
+  <br>
+  <br>
+  <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d30185.718466594903!2d72.82688!3d18.9661184!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7ce434601aae7%3A0xaf5feb6515b4f3d1!2sByculla!5e0!3m2!1sen!2sin!4v1752325831310!5m2!1sen!2sin"
+   width="1500" height="450" style="border:0;" 
+  allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const companyImage = document.querySelector('.companyy');
+    const industryImage = document.querySelector('.industry');
+    const teamImage = document.querySelector('.team');
+    const careerImage = document.querySelector('.career');
+    const instructorDesc = document.querySelector('.instructor');
+    const lineDesc = document.querySelector('.line');
+    const taiDesc = document.querySelector('.tai');
+    const teacherDesc = document.querySelector('.teacher');
+    const teamsDesc = document.querySelector('.teams');
+    const descriptionDesc = document.querySelector('.description');
+    const careerrDesc = document.querySelector('.careerr');
+    const carDesc = document.querySelector('.car');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          companyImage.classList.add('visible');
+          teamImage.classList.add('visible');
+          careerImage.classList.add('visible');
+          instructorDesc.classList.add('visible');
+          lineDesc.classList.add('visible');
+          taiDesc.classList.add('visible');
+          teacherDesc.classList.add('visible');
+          teamsDesc.classList.add('visible');
+          descriptionDesc.classList.add('visible');
+          careerrDesc.classList.add('visible');
+          carDesc.classList.add('visible');
+          setTimeout(() => {
+            industryImage.classList.add('visible');
+          }, 500);
+          observer.disconnect();
+        }
+      });
+    }, {
+      threshold: 0.2
+    });
+
+    observer.observe(companyImage);
+  });
+
+  function scrollToHome() {
+    const homeSection = document.getElementById("home");
+    homeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function scrollToEXPLOREPROGRAMS() {
+    const exploreSection = document.getElementById("explore-programs");
+    exploreSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function scrollToSuccess() {
+    const exploreSection = document.getElementById("success");
+    exploreSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function scrollToContact() {
+    const exploreSection = document.getElementById("contact-us");
+    exploreSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Broker Dashboard | Smart Maritime Operations</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        /* ---------- BODY ---------- */
+        body {
+            background: radial-gradient(circle at top, #0f2a44, #020b17);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ---------- DASHBOARD STRUCTURE ---------- */
+        .dashboard { display: flex; height: 100vh; }
+
+        /* ---------- SIDEBAR ---------- */
+        .sidebar {
+            width: 260px;
+            background: #071523;
+            border-right: 2px solid #00c4cc;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+        .logo {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #00c4cc;
+            margin-bottom: 10px;
+        }
+        .welcome-sub {
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .menu { list-style: none; flex: 1; }
+        .menu li {
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #0b2238;
+            transition: .3s;
+            color: #cbd5e1;
+        }
+        .menu li:hover { background: #123a5c; }
+        .menu li.active {
+            background: #123a5c;
+            color: #00c4cc;
+            box-shadow: inset 4px 0 0 #00c4cc;
+        }
+        .logout {
+            padding: 14px;
+            border-radius: 8px;
+            border: none;
+            background: #00c4cc;
+            color: #020b17;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .logout:hover { background: #00e0e8; }
+
+        /* ---------- CONTENT ---------- */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        .header h1 {
+            color: #00c4cc;
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+
+        /* ---------- CARDS & SECTIONS ---------- */
+        .card {
+            background: rgba(11, 34, 56, 0.7);
+            border: 1px solid rgba(0, 196, 204, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(5px);
+        }
+        .section { display: none; animation: fade .4s; }
+        .section.active { display: block; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+        /* ---------- UI ELEMENTS ---------- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        h2, h3 { color: #00c4cc; margin-bottom: 15px; }
+        label { font-size: 13px; color: #94a3b8; display: block; margin-bottom: 5px; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #020b17;
+            color: #fff;
+            border: 1px solid rgba(0, 196, 204, 0.3);
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .btn {
+            padding: 12px 24px;
+            background: #00c4cc;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #020b17;
+            margin-right: 10px;
+            transition: 0.3s;
+        }
+        .btn-secondary { background: #1e3a5f; color: white; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* ---------- TABLES ---------- */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(0, 196, 204, 0.1); }
+        th { color: #00c4cc; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ---------- INFO ROWS & BADGES ---------- */
+        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(0, 196, 204, 0.1); }
+        .info-label { color: #94a3b8; }
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .available { background: rgba(0, 255, 100, 0.1); color: #00ff64; }
+        .matched { background: rgba(0, 212, 255, 0.1); color: #00d4ff; }
+        .confirmed { background: rgba(255, 200, 0, 0.1); color: #ffc800; }
+
+        .checkbox-group { display: flex; align-items: center; gap: 10px; margin: 12px 0; cursor: pointer; color: #cbd5e1; }
+        .checkbox-group input { width: auto; margin: 0; }
+
+        @media(max-width: 768px) {
+            .dashboard { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 2px solid #00c4cc; }
+            .menu { display: flex; overflow-x: auto; gap: 10px; }
+            .menu li { white-space: nowrap; margin-bottom: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="logo">⚓ MARITIME</div>
+        <div class="welcome-sub" id="userTag">Broker Portal</div>
+        <ul class="menu">
+            <li class="active" onclick="showSection(this,'match')"><i class="fa-solid fa-ship"></i> Match Ship</li>
+            <li onclick="showSection(this,'brokerage')"><i class="fa-solid fa-coins"></i> Brokerage</li>
+            <li onclick="showSection(this,'contract')"><i class="fa-solid fa-file-signature"></i> Contract</li>
+            <li onclick="showSection(this,'records')"><i class="fa-solid fa-database"></i> Records</li>
+        </ul>
+        <button class="logout" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="content">
+        <header class="header">
+            <h1 id="welcomeUser">Welcome, Vaishnavi 👋</h1>
+        </header>
+
+        <div class="section active" id="match">
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fa-solid fa-anchor"></i> Find Ships</h3>
+                    <label>Ship Type</label>
+                    <select id="shipType">
+                        <option>All Types</option>
+                        <option>Container Ship</option>
+                        <option>Bulk Carrier</option>
+                        <option>Tanker</option>
+                    </select>
+                    <label>Min Capacity (TEU)</label>
+                    <input type="number" placeholder="e.g. 5000">
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-box"></i> Cargo Details</h3>
+                    <label>Origin Port</label>
+                    <input type="text" placeholder="e.g. Mumbai, India">
+                    <label>Destination Port</label>
+                    <input type="text" placeholder="e.g. Rotterdam, Netherlands">
+                </div>
+            </div>
+            <button class="btn" onclick="findMatches()">Find Optimal Matches</button>
+
+            <div class="card" id="matchResults" style="display:none; margin-top:25px;">
+                <h3>Matched Results</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ship Name</th>
+                            <th>Cargo</th>
+                            <th>Route</th>
+                            <th>Match</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section" id="brokerage">
+            <div class="card">
+                <h2>Calculate Brokerage</h2>
+                <div class="grid">
+                    <div>
+                        <label>Contract Value (Freight)</label>
+                        <input id="amount" type="number" value="500000">
+                    </div>
+                    <div>
+                        <label>Currency</label>
+                        <select id="currency">
+                            <option data-symbol="$">USD ($)</option>
+                            <option data-symbol="€">EUR (€)</option>
+                            <option data-symbol="₹">INR (₹)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Brokerage (%)</label>
+                        <input id="percent" type="number" value="2.5" step="0.25">
+                    </div>
+                    <div>
+                        <label>Service Fee</label>
+                        <input id="serviceFee" type="number" value="5000">
+                    </div>
+                </div>
+                <button class="btn" onclick="calcBrokerage()">Calculate Totals</button>
+            </div>
+
+            <div class="card" id="brokerageResult" style="display:none;">
+                <h3>Calculation Summary</h3>
+                <div class="info-row"><span class="info-label">Base Brokerage:</span><span id="brokerageAmt"></span></div>
+                <div class="info-row"><span class="info-label">Service Fee:</span><span id="serviceAmt"></span></div>
+                <div class="info-row"><span class="info-label">Tax (GST 18%):</span><span id="taxAmt"></span></div>
+                <div class="info-row" style="border-top: 2px solid #00c4cc; margin-top: 10px; padding-top: 15px;">
+                    <span style="font-size: 18px;">Total Brokerage:</span>
+                    <span id="totalAmt" style="font-size: 22px; color: #00c4cc; font-weight: bold;"></span>
+                </div>
+                <div style="margin-top:20px">
+                    <button class="btn">Generate Invoice</button>
+                    <button class="btn btn-secondary">Download PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="contract">
+            <div class="card">
+                <h3>Contract Confirmation: MV Ocean Pride</h3>
+                <div class="grid">
+                    <div>
+                        <h4 style="margin-bottom:10px; color:#94a3b8">Shipment Data</h4>
+                        <div class="info-row"><span class="info-label">Route:</span><span>Mumbai → Rotterdam</span></div>
+                        <div class="info-row"><span class="info-label">Cargo:</span><span>Electronics (2,500 MT)</span></div>
+                        <div class="info-row"><span class="info-label">Sailing:</span><span>Feb 18, 2026</span></div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom:10px; color:#94a3b8">Terms</h4>
+                        <div class="info-row"><span class="info-label">Freight:</span><span>$500,000.00</span></div>
+                        <div class="info-row"><span class="info-label">Payment:</span><span>50% Advance</span></div>
+                        <div class="info-row"><span class="info-label">Arrival:</span><span>Mar 20, 2026</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Verification Checklist</h3>
+                <label class="checkbox-group">
+                    <input type="checkbox"> I agree to the Charter Party agreement terms.
+                </label>
+                <label class="checkbox-group">
+                    <input type="checkbox"> Insurance coverage has been verified.
+                </label>
+                <label class="checkbox-group">
+                    <input type="checkbox"> Documentation is complete.
+                </label>
+                <div style="margin-top:20px">
+                    <button class="btn">Confirm & Sign</button>
+                    <button class="btn btn-secondary">Save Draft</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="records">
+            <div class="card">
+                <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Audit Logs & Records</h2>
+                    <button class="btn" style="margin:0">Export CSV</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Ship Name</th>
+                            <th>Route</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>#CNT-2026-001</td><td>MV Ocean Pride</td><td>Mumbai → Rotterdam</td><td>Jan 20, 2026</td><td><span class="badge confirmed">In Progress</span></td></tr>
+                        <tr><td>#CNT-2026-002</td><td>SS Pacific Star</td><td>Shanghai → LA</td><td>Jan 18, 2026</td><td><span class="badge matched">Matched</span></td></tr>
+                        <tr><td>#CNT-2025-158</td><td>MV Horizon</td><td>Dubai → Mumbai</td><td>Dec 15, 2025</td><td><span class="badge available">Completed</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Set User Name
+    const userName = sessionStorage.getItem("user") || "Vaishnavi";
+    document.getElementById("welcomeUser").innerText = `Welcome, ${userName} 👋`;
+
+    // Navigation Logic
+    function showSection(el, id) {
+        document.querySelectorAll('.menu li').forEach(li => li.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById(id).classList.add('active');
+    }
+
+    // Matching Logic
+    function findMatches() {
+        const data = [
+            ["MV Ocean Pride", "Electronics", "Mumbai → Rotterdam", "95%", "available"],
+            ["SS Pacific Star", "Textiles", "Shanghai → LA", "87%", "available"]
+        ];
+        const body = document.getElementById("resultsBody");
+        body.innerHTML = "";
+        data.forEach(d => {
+            body.innerHTML += `
+                <tr>
+                    <td>${d[0]}</td>
+                    <td>${d[1]}</td>
+                    <td>${d[2]}</td>
+                    <td style="color:#00ff64; font-weight:bold">${d[3]}</td>
+                    <td><span class="badge ${d[4]}">${d[4]}</span></td>
+                    <td><button class="btn" style="padding:5px 12px;font-size:11px;">Select</button></td>
+                </tr>`;
+        });
+        document.getElementById("matchResults").style.display = "block";
+    }
+
+    // Brokerage Logic
+    function calcBrokerage() {
+        const amt = parseFloat(document.getElementById('amount').value) || 0;
+        const pct = parseFloat(document.getElementById('percent').value) || 0;
+        const fee = parseFloat(document.getElementById('serviceFee').value) || 0;
+        const currencySelect = document.getElementById('currency');
+        const symbol = currencySelect.options[currencySelect.selectedIndex].dataset.symbol;
+
+        const brokerage = (amt * pct) / 100;
+        const tax = (brokerage + fee) * 0.18;
+        const total = brokerage + fee + tax;
+
+        document.getElementById('brokerageAmt').innerText = symbol + brokerage.toLocaleString();
+        document.getElementById('serviceAmt').innerText = symbol + fee.toLocaleString();
+        document.getElementById('taxAmt').innerText = symbol + tax.toLocaleString();
+        document.getElementById('totalAmt').innerText = symbol + total.toLocaleString();
+
+        document.getElementById('brokerageResult').style.display = "block";
+    }
+
+    // Logout
+    function logout() {
+        sessionStorage.clear();
+        window.location.href = "/";
+    }
+</script>
+
+</body>
+</html>

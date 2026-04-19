@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Maritime Operations | Register</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top, #123a55, #061a2d);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+
+.container {
+  width: 440px;
+  background: rgba(14, 42, 64, 0.95);
+  padding: 35px;
+  border-radius: 18px;
+  box-shadow: 0 0 35px rgba(0, 229, 255, 0.35);
+  border: 2px solid #00e5ff;
+}
+
+h1 {
+  text-align: center;
+  color: #00e5ff;
+}
+
+h2 {
+  text-align: center;
+  color: #b0e0e6;
+  margin-bottom: 25px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 8px;
+  border: 2px solid #00bcd4;
+  background: #061a2d;
+  color: #fff;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  background: linear-gradient(135deg, #00bcd4, #00e5ff);
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.back {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.back a {
+  color: #00e5ff;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>⚓ Smart Maritime</h1>
+  <h2>Register</h2>
+
+  <input id="name" type="text" placeholder="Full Name">
+  <input id="email" type="email" placeholder="Email">
+  <input id="username" type="text" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+
+  <select id="role">
+    <option value="">Select Role</option>
+    <option>Ship Owner</option>
+    <option>Broker</option>
+    <option>Client</option>
+  </select>
+
+  <button onclick="submitRegister()">Register</button>
+
+  <div class="back">
+    <a href="/login">Back to Login</a>
+  </div>
+</div>
+
+<script>
+async function submitRegister() {
+
+  const nameValue = document.getElementById("name").value.trim();
+  const emailValue = document.getElementById("email").value.trim();
+  const usernameValue = document.getElementById("username").value.trim();
+  const passwordValue = document.getElementById("password").value.trim();
+  const roleValue = document.getElementById("role").value.trim();
+
+  // Frontend Validation
+  if (!nameValue || !emailValue || !usernameValue || !passwordValue || !roleValue) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  const data = {
+    name: nameValue,
+    email: emailValue,
+    username: usernameValue,
+    password: passwordValue,
+    role: roleValue
+  };
+
+  try {
+
+    const res = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    alert(result.message);
+
+    if (res.ok) {
+      window.location.href = "/login";
+    }
+
+  } catch (error) {
+    alert("Server error. Please try again.");
+    console.error(error);
+  }
+}
+</script>
+
+</body>
+</html>

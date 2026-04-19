@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  SHIP_OWNER
+  BROKER
+  CLIENT
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  BLOCKED
+}
+
+enum ShipStatus {
+  AVAILABLE
+  IN_VOYAGE
+  MAINTENANCE
+  INACTIVE
+}
+
+enum PortStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum CargoStatus {
+  PENDING
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum VoyageStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum ContractStatus {
+  DRAFT
+  CONFIRMED
+  SIGNED
+  CANCELLED
+}
+
+model User {
+  id                  String      @id @default(uuid())
+  fullName            String
+  email               String      @unique
+  username            String      @unique
+  passwordHash        String
+  refreshTokenHash    String?
+  role                UserRole
+  status              UserStatus  @default(PENDING)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  ownedShips          Ship[]
+  clientCargo         Cargo[]     @relation("ClientCargo")
+  brokeredContracts   Contract[]  @relation("ContractBroker")
+  clientContracts     Contract[]  @relation("ContractClient")
+  ownerContracts      Contract[]  @relation("ContractShipOwner")
+  brokerageRecords    Brokerage[] @relation("BrokerageBroker")
+  auditLogs           AuditLog[]
+}
+
+model Ship {
+  id                  String      @id @default(uuid())
+  shipCode            String      @unique
+  name                String
+  imoNumber           String      @unique
+  type                String
+  capacityTons        Decimal     @db.Decimal(12, 2)
+  status              ShipStatus  @default(AVAILABLE)
+  currentPort         String?
+  ownerId             String?
+  owner               User?       @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  voyages             Voyage[]
+  cargoes             Cargo[]
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+}
+
+model Port {
+  id                      String      @id @default(uuid())
+  portCode                String      @unique
+  name                    String
+  country                 String
+  status                  PortStatus  @default(ACTIVE)
+  outgoingVoyages         Voyage[]    @relation("VoyageDeparturePort")
+  incomingVoyages         Voyage[]    @relation("VoyageArrivalPort")
+  originCargoes           Cargo[]     @relation("CargoOriginPort")
+  destinationCargoes      Cargo[]     @relation("CargoDestinationPort")
+  createdAt               DateTime    @default(now())
+  updatedAt               DateTime    @updatedAt
+}
+
+model Cargo {
+  id                  String      @id @default(uuid())
+  cargoCode           String      @unique
+  description         String
+  weightTons          Decimal     @db.Decimal(12, 2)
+  status              CargoStatus @default(PENDING)
+  shipId              String?
+  ship                Ship?       @relation(fields: [shipId], references: [id], onDelete: SetNull)
+  originPortId        String
+  originPort          Port        @relation("CargoOriginPort", fields: [originPortId], references: [id], onDelete: Restrict)
+  destinationPortId   String
+  destinationPort     Port        @relation("CargoDestinationPort", fields: [destinationPortId], references: [id], onDelete: Restrict)
+  clientId            String?
+  client              User?       @relation("ClientCargo", fields: [clientId], references: [id], onDelete: SetNull)
+  contracts           Contract[]
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+}
+
+model Voyage {
+  id                  String       @id @default(uuid())
+  voyageCode          String       @unique
+  shipId              String
+  ship                Ship         @relation(fields: [shipId], references: [id], onDelete: Restrict)
+  departurePortId     String
+  departurePort       Port         @relation("VoyageDeparturePort", fields: [departurePortId], references: [id], onDelete: Restrict)
+  arrivalPortId       String
+  arrivalPort         Port         @relation("VoyageArrivalPort", fields: [arrivalPortId], references: [id], onDelete: Restrict)
+  departureDate       DateTime
+  arrivalDate         DateTime?
+  earningsAmount      Decimal?     @db.Decimal(14, 2)
+  status              VoyageStatus @default(PLANNED)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+}
+
+model Contract {
+  id                  String         @id @default(uuid())
+  contractNumber      String         @unique
+  brokerId            String
+  broker              User           @relation("ContractBroker", fields: [brokerId], references: [id], onDelete: Restrict)
+  clientId            String
+  client              User           @relation("ContractClient", fields: [clientId], references: [id], onDelete: Restrict)
+  shipOwnerId         String
+  shipOwner           User           @relation("ContractShipOwner", fields: [shipOwnerId], references: [id], onDelete: Restrict)
+  cargoId             String?
+  cargo               Cargo?         @relation(fields: [cargoId], references: [id], onDelete: SetNull)
+  freightAmount       Decimal        @db.Decimal(14, 2)
+  currency            String         @default("USD")
+  status              ContractStatus @default(DRAFT)
+  signedAt            DateTime?
+  brokerage           Brokerage?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+}
+
+model Brokerage {
+  id                  String    @id @default(uuid())
+  contractId          String    @unique
+  contract            Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  brokerId            String
+  broker              User      @relation("BrokerageBroker", fields: [brokerId], references: [id], onDelete: Restrict)
+  percentage          Decimal   @db.Decimal(5, 2)
+  serviceFee          Decimal   @db.Decimal(14, 2)
+  taxAmount           Decimal   @db.Decimal(14, 2)
+  totalAmount         Decimal   @db.Decimal(14, 2)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model AuditLog {
+  id                  String    @id @default(uuid())
+  actorUserId         String?
+  actor               User?     @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  action              String
+  entityType          String
+  entityId            String
+  metadata            Json?
+  createdAt           DateTime  @default(now())
+}
